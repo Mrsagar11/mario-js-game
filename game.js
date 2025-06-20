@@ -15,10 +15,28 @@ const player = {
     grounded: false
 };
 
+const platforms = [
+    { x: 150, y: 280, width: 90, height: 20 },
+    { x: 300, y: 220, width: 120, height: 20 },
+    { x: 500, y: 260, width: 80, height: 20 }
+];
+
 const keys = {};
 
 window.addEventListener('keydown', (e) => keys[e.key] = true);
 window.addEventListener('keyup', (e) => keys[e.key] = false);
+
+function checkPlatformCollision(p, plat) {
+    if (p.x < plat.x + plat.width &&
+        p.x + p.width > plat.x &&
+        p.y + p.height >= plat.y &&
+        p.y + p.height <= plat.y + 12 &&
+        p.velocityY >= 0) {
+        p.y = plat.y - p.height;
+        p.velocityY = 0;
+        p.grounded = true;
+    }
+}
 
 function update() {
     if (keys['ArrowRight'] || keys['d']) player.velocityX = player.speed;
@@ -34,6 +52,11 @@ function update() {
     player.x += player.velocityX;
     player.y += player.velocityY;
 
+    player.grounded = false;
+
+    // Check platform collision
+    platforms.forEach(plat => checkPlatformCollision(player, plat));
+
     // Floor collision
     if (player.y + player.height >= 360) {
         player.y = 360 - player.height;
@@ -45,11 +68,15 @@ function update() {
 function draw() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Render floor
+    // Floor
     ctx.fillStyle = '#c84c0c';
     ctx.fillRect(0, 360, canvas.width, 40);
 
-    // Render Player
+    // Platforms
+    ctx.fillStyle = '#fcb434';
+    platforms.forEach(p => ctx.fillRect(p.x, p.y, p.width, p.height));
+
+    // Player
     ctx.fillStyle = player.color;
     ctx.fillRect(player.x, player.y, player.width, player.height);
 }
